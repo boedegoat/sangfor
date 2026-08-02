@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+    <head>
+        <meta
+            id="viewport"
+            name="viewport"
+            content="width=device-width; initial-scale=0.9; maximum-scale=2.0; minimum-scale=0.9;"
+        />
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Identity Authentication System</title>
+        <link href="./css/main.css" rel="stylesheet" type="text/css" />
+        <style type="text/css">
+            body {
+                font-size: 11px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="head">
+            <div class="logo">
+                <dl>
+                    <dt><img class="logo" src="./images/logo.png" /></dt>
+                    <dd>
+                        <h3>Identity Authentication System</h3>
+                    </dd>
+                </dl>
+            </div>
+            <div class="tool">
+                <ul>
+                    <li class="modify">
+                        <a href="#">Change Password</a>
+                    </li>
+                    <li class="download">
+                        <a href="#">Download USB Key Client</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="central">
+            <br />
+
+            <div class="login" id="mode_password">
+                <div class="login_body">
+                    <div class="login_head">
+                        <dl>
+                            <dt class="user_ico"></dt>
+                            <dd>
+                                <span id="title">Tips: </span>
+                                <div id="message">
+                                    Authentication successful!
+                                </div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom"><span></span></div>
+        <div class="central_bg"></div>
+        <!--[if IE 6]>
+            <script src="scripts/DD_belatedPNG.js"></script>
+            <script>
+                DD_belatedPNG.fix(
+                    ".login_operate ul li, .login_operate ul li span, .login_btn_ok, .login_btn_other, .login_head dt, .login_box_msg dt, .head .tool ul li, .central_bg, .other_x,.logo",
+                );
+            </script>
+        <![endif]-->
+    </body>
+</html>
+<script type="text/javascript">
+    window.onload = function () {
+        try {
+            if (typeof window.top.title == "string") {
+                document.title = title;
+                document.getElementById("title").innerHTML = window.top.title;
+                document.getElementById("message").innerHTML = window.top.tips;
+            }
+        } catch (e) {}
+    };
+</script>

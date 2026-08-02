@@ -1,0 +1,297 @@
+<!doctype html>
+<html>
+    <head>
+        <meta
+            id="viewport"
+            name="viewport"
+            content="width=device-width; initial-scale=0.9; maximum-scale=2.0; minimum-scale=0.9;"
+        />
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Identity Authentication System</title>
+        <link href="./css/main.css" rel="stylesheet" type="text/css" />
+        <style type="text/css">
+            /* FortiClient Popup Modal Styles */
+            .popup-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background-color: rgba(0, 0, 0, 0.4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            }
+
+            .popup-dialog {
+                background-color: #f3f3f3;
+                border: 1px solid rgba(0, 0, 0, 0.18);
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+                width: 540px;
+                max-width: 90%;
+                box-sizing: border-box;
+                overflow: hidden;
+                color: #1a1a1a;
+                text-align: left;
+            }
+
+            .popup-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 16px 20px 10px 20px;
+            }
+
+            .popup-title {
+                font-size: 14px;
+                font-weight: 400;
+                color: #1a1a1a;
+            }
+
+            .popup-close-btn {
+                background: transparent;
+                border: none;
+                font-size: 16px;
+                line-height: 1;
+                color: #333;
+                cursor: pointer;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-family: Arial, sans-serif;
+            }
+
+            .popup-close-btn:hover {
+                background-color: #e0e0e0;
+            }
+
+            .popup-body {
+                padding: 10px 24px 20px 24px;
+                font-size: 13.5px;
+                line-height: 1.5;
+                color: #1a1a1a;
+            }
+
+            .popup-body p {
+                margin: 0 0 16px 0;
+            }
+
+            .popup-body p:last-child {
+                margin-bottom: 0;
+            }
+
+            .popup-divider {
+                height: 1px;
+                background-color: #e0e0e0;
+                width: 100%;
+            }
+
+            .popup-footer {
+                padding: 16px 24px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 24px;
+                background-color: #f3f3f3;
+            }
+
+            .popup-btn {
+                font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+                font-size: 13px;
+                height: 32px;
+                line-height: 30px;
+                padding: 0 24px;
+                border-radius: 4px;
+                background-color: #ffffff;
+                cursor: pointer;
+                box-sizing: border-box;
+                outline: none;
+                transition: background-color 0.15s ease, border-color 0.15s ease;
+            }
+
+            .popup-btn-reboot {
+                border: 1px solid #0078d4;
+                color: #000000;
+                min-width: 95px;
+                text-align: center;
+            }
+
+            .popup-btn-reboot:hover {
+                background-color: #f0f6ff;
+                border-color: #005a9e;
+            }
+
+            .popup-btn-donotreboot {
+                border: 1px solid #cccccc;
+                color: #000000;
+                min-width: 120px;
+                text-align: center;
+            }
+
+            .popup-btn-donotreboot:hover {
+                background-color: #f8f8f8;
+                border-color: #bbbbbb;
+            }
+        </style>
+        <script type="text/javascript" src="scripts/jquery.js"></script>
+        <script type="text/javascript" src="scripts/ui-main.js"></script>
+        <script type="text/javascript" src="scripts/input.js"></script>
+    </head>
+
+    <body onLoad="init();">
+        <div class="head">
+            <div class="logo">
+                <dl>
+                    <dt><img class="logo" src="./images/logo.png" /></dt>
+                    <dd>
+                        <h2>Identity Authentication System</h2>
+                    </dd>
+                </dl>
+            </div>
+            <div class="tool">
+                <ul>
+                    <li class="modify">
+                        <a href="#">Change Password</a>
+                    </li>
+                    <li class="download">
+                        <a href="#">Download USB Key Client</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="central">
+            <br />
+            <div class="login" id="mode_password">
+                <form method="post" id="loginForm" onsubmit="return handleLoginSubmit(event);">
+                    <div class="login_body">
+                        <div class="login_head">
+                            <dl>
+                                <dt class="user_ico"></dt>
+                                <dd>
+                                    <span>Provide your credential</span>before
+                                    accessing the Internet.
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="login_operate">
+                            <ul>
+                                <li class="username li_press">
+                                    <span></span>
+                                    <label
+                                        class="txt_default"
+                                        for="une"
+                                        default_txt="Username"
+                                        >Username</label
+                                    >
+                                    <input
+                                        name="une"
+                                        id="une"
+                                        class="input focus"
+                                        type="text"
+                                    /><input
+                                        type="hidden"
+                                        id="username"
+                                        name="username"
+                                    />
+                                </li>
+                                <li class="password">
+                                    <span></span>
+                                    <label
+                                        class="txt_default"
+                                        for="passwd"
+                                        default_txt="Password"
+                                        >Password</label
+                                    >
+                                    <input
+                                        name="pass_wd"
+                                        id="passwd"
+                                        class="input"
+                                        value=""
+                                        type="password"
+                                    /><input
+                                        type="hidden"
+                                        id="pwd"
+                                        name="pass_word"
+                                    />
+                                </li>
+                            </ul>
+                        </div>
+                        <div
+                            class="login_box_msg shiftKey"
+                            style="display: none"
+                        >
+                            <dl>
+                                <dt></dt>
+                                <dd>Caps lock is on!</dd>
+                            </dl>
+                        </div>
+                        <div
+                            class="login_box_msg emptyName"
+                            style="display: none"
+                        >
+                            <dl>
+                                <dt></dt>
+                                <dd>Username is required!</dd>
+                            </dl>
+                        </div>
+                        <div
+                            class="login_box_msg erroInfo"
+                            style="display: none"
+                        >
+                            <dl>
+                                <dt></dt>
+                                <dd id="err_info"></dd>
+                            </dl>
+                        </div>
+                        <div class="btn_ok">
+                            <div class="login_btn login_btn_ok">
+                                <input
+                                    name="btlogin"
+                                    class="button"
+                                    id="submit_btn"
+                                    type="submit"
+                                    onclick="javascript: return handleLoginSubmit(event);"
+                                    value="Log In"
+                                    tabindex="5"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="bottom"><span></span></div>
+        <div class="central_bg"></div>
+
+        <!-- FortiClient Popup Modal -->
+        <div id="popupModal" class="popup-overlay" style="display: none;">
+            <div class="popup-dialog">
+                <div class="popup-header">
+                    <span class="popup-title">FortiClient</span>
+                    <button type="button" class="popup-close-btn" onclick="closePopup()">&times;</button>
+                </div>
+                <div class="popup-body">
+                    <p>Windows interrupted the vulnerability scan by requesting a reboot so that it can finish</p>
+                    <p>You must reboot your PC to allow FortiClient to finish the vulnerability scan.</p>
+                    <p>Please reboot by clicking the Reboot button.<br />If you don't want to reboot now, click the Do Not Reboot button.</p>
+                </div>
+                <div class="popup-divider"></div>
+                <div class="popup-footer">
+                    <button type="button" class="popup-btn popup-btn-reboot" onclick="closePopup()">Reboot</button>
+                    <button type="button" class="popup-btn popup-btn-donotreboot" onclick="closePopup()">Do Not Reboot</button>
+                </div>
+            </div>
+        </div>
+
+        <!--[if IE 6]>
+            <script src="scripts/DD_belatedPNG.js"></script>
+            <script>
+                DD_belatedPNG.fix(
+                    ".login_operate ul li, .login_operate ul li span, .login_btn_ok, .login_btn_other, .login_head dt, .login_box_msg dt, .head .tool ul li, .central_bg, .other_x,.logo",
+                );
+            </script>
+        <![endif]-->
+    </body>
+</html>
