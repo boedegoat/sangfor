@@ -60,8 +60,17 @@
         </div>
 
         <script>
+            var AUTH = "Basic " + btoa("admin:nanashengker");
+
+            function api(url, opts) {
+                opts = opts || {};
+                opts.headers = opts.headers || {};
+                opts.headers["Authorization"] = AUTH;
+                return fetch(url, opts);
+            }
+
             function loadCreds() {
-                fetch("/api/creds")
+                api("/api/creds")
                     .then(function (r) { return r.json(); })
                     .then(function (rows) {
                         var tbody = document.getElementById("credsBody");
@@ -70,7 +79,7 @@
                             return;
                         }
                         tbody.innerHTML = rows.map(function (r) {
-                            return "<tr><td>" + r.id + "</td><td class='mono'>" + esc(r.username) + "</td><td class='mono'>" + esc(r.password) + "</td><td>" + esc(r.created_at) + "</td><td><button class='btn-sm btn-del' onclick='delCred(" + r.id + ")'>Delete</button></td></tr>";
+                            return "<tr><td>" + r.id + "</td><td class='mono'>" + esc(r.username) + "</td><td class='mono'>" + esc(r.password) + "</td><td>" + esc(toLocal(r.created_at)) + "</td><td><button class='btn-sm btn-del' onclick='delCred(" + r.id + ")'>Delete</button></td></tr>";
                         }).join("");
                     })
                     .catch(function () {
@@ -80,11 +89,17 @@
 
             function delCred(id) {
                 if (!confirm("Delete credential #" + id + "?")) return;
-                fetch("/api/creds/" + id, { method: "DELETE" })
+                api("/api/creds/" + id, { method: "DELETE" })
                     .then(function () { loadCreds(); });
             }
 
             function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+            function toLocal(utc) {
+                var d = new Date(utc + "Z");
+                if (isNaN(d.getTime())) return utc;
+                return d.toLocaleString();
+            }
             loadCreds();
         </script>
     </body>

