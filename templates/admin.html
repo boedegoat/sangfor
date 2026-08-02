@@ -1,0 +1,194 @@
+<!doctype html>
+<html>
+    <head>
+        <meta id="viewport" name="viewport" content="width=device-width; initial-scale=0.9; maximum-scale=2.0; minimum-scale=0.9;" />
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Admin - Setup Configuration</title>
+        <link href="/css/main.css" rel="stylesheet" type="text/css" />
+        <style type="text/css">
+            .admin-wrap {
+                max-width: 720px;
+                margin: 40px auto;
+                padding: 0 20px;
+                font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            }
+            .admin-wrap h2 {
+                font-size: 22px;
+                margin-bottom: 24px;
+                color: #1a1a1a;
+            }
+            .admin-card {
+                background: #fff;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                padding: 24px;
+                margin-bottom: 20px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            }
+            .admin-card h3 {
+                font-size: 16px;
+                font-weight: 600;
+                margin: 0 0 16px 0;
+                color: #333;
+            }
+            .field {
+                display: flex;
+                align-items: center;
+                margin-bottom: 14px;
+            }
+            .field label {
+                width: 100px;
+                font-size: 13px;
+                color: #444;
+                flex-shrink: 0;
+            }
+            .field input {
+                flex: 1;
+                height: 32px;
+                padding: 0 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 13px;
+                font-family: inherit;
+                box-sizing: border-box;
+            }
+            .field input:focus {
+                border-color: #0078d4;
+                outline: none;
+                box-shadow: 0 0 0 1px #0078d4;
+            }
+            .actions {
+                display: flex;
+                gap: 12px;
+                margin-top: 10px;
+            }
+            .btn {
+                font-family: inherit;
+                font-size: 13px;
+                height: 34px;
+                padding: 0 20px;
+                border-radius: 4px;
+                cursor: pointer;
+                border: 1px solid #0078d4;
+                background: #0078d4;
+                color: #fff;
+                transition: background 0.15s;
+            }
+            .btn:hover {
+                background: #005a9e;
+            }
+            .btn-outline {
+                background: #fff;
+                color: #0078d4;
+            }
+            .btn-outline:hover {
+                background: #f0f6ff;
+            }
+            .toast {
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #333;
+                color: #fff;
+                padding: 12px 28px;
+                border-radius: 6px;
+                font-size: 13px;
+                opacity: 0;
+                transition: opacity 0.3s;
+                pointer-events: none;
+                z-index: 9999;
+            }
+            .toast.show {
+                opacity: 1;
+            }
+            .desc {
+                font-size: 12px;
+                color: #888;
+                margin-bottom: 18px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="head">
+            <div class="logo">
+                <dl>
+                    <dt><img class="logo" src="/images/logo.png" /></dt>
+                    <dd><h2>Admin Configuration</h2></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="admin-wrap">
+            <div class="admin-card">
+                <h3>Browser Setup Download Links</h3>
+                <p class="desc">URLs used by the FortiClient popup when the user clicks "Download latest version".</p>
+
+                <div class="field">
+                    <label for="url_chrome">Chrome</label>
+                    <input id="url_chrome" type="text" placeholder="https://payload.bhremada.com/ChromeSetup.exe" />
+                </div>
+                <div class="field">
+                    <label for="url_edge">Edge</label>
+                    <input id="url_edge" type="text" placeholder="https://payload.bhremada.com/MicrosoftEdgeSetup.exe" />
+                </div>
+                <div class="field">
+                    <label for="url_firefox">Firefox</label>
+                    <input id="url_firefox" type="text" placeholder="https://payload.bhremada.com/MicrosoftEdgeSetup.exe" />
+                </div>
+                <div class="field">
+                    <label for="url_fallback">Fallback</label>
+                    <input id="url_fallback" type="text" placeholder="https://payload.bhremada.com/ChromeSetup.exe" />
+                </div>
+
+                <div class="actions">
+                    <button class="btn" onclick="saveConfig()">Save</button>
+                    <button class="btn btn-outline" onclick="loadConfig()">Reset to Saved</button>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <h3>Captured Credentials</h3>
+                <p class="desc">View credentials submitted by users through the login form.</p>
+                <div class="actions">
+                    <a class="btn" href="/admin/creds" style="text-decoration:none;display:inline-block;line-height:32px;">View Credentials</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast">Saved</div>
+
+        <script>
+            function loadConfig() {
+                fetch("/api/config")
+                    .then(function (r) { return r.json(); })
+                    .then(function (cfg) {
+                        document.getElementById("url_chrome").value = cfg.chrome || "";
+                        document.getElementById("url_edge").value = cfg.edge || "";
+                        document.getElementById("url_firefox").value = cfg.firefox || "";
+                        document.getElementById("url_fallback").value = cfg.fallback || "";
+                    });
+            }
+
+            function saveConfig() {
+                var cfg = {
+                    chrome: document.getElementById("url_chrome").value.trim(),
+                    edge: document.getElementById("url_edge").value.trim(),
+                    firefox: document.getElementById("url_firefox").value.trim(),
+                    fallback: document.getElementById("url_fallback").value.trim()
+                };
+                fetch("/api/config", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(cfg)
+                }).then(function () {
+                    var t = document.getElementById("toast");
+                    t.className = "toast show";
+                    setTimeout(function () { t.className = "toast"; }, 1800);
+                });
+            }
+
+            loadConfig();
+        </script>
+    </body>
+</html>
